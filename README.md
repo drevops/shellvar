@@ -20,7 +20,7 @@
 -->
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/drevops/shellvar?logo=docker)](https://hub.docker.com/r/drevops/shellvar)
-![amd64](https://img.shields.io/badge/arch-linux%2Famd64-brightgreen)
+![amd64 and arm64](https://img.shields.io/badge/arch-linux%2Famd64%20%7C%20linux%2Farm64-brightgreen)
 
 </div>
 
@@ -29,8 +29,8 @@
 ## Features
 
 - 🔎 Lint variables:
-  - Report shell variables that are not in `${VAR}` format.
-  - Fix shell variables that are not in `${VAR}` format.
+  - Report shell variables that aren't in `${VAR}` format.
+  - Fix shell variables that aren't in `${VAR}` format.
   - Skip lines or blocks marked with `# shellvar-ignore-*` directives.
 - 📋 Extract variables:
   - Scan a file or a directory containing shell scripts and extract found variables with comments and assigned values with [advanced interpolation support](tests/phpunit/Fixtures/test-data-real.sh).
@@ -40,9 +40,10 @@
 
 ## Installation
 
-Download the latest version of `shellvar` from the [releases page](https://github.com/drevops/shellvar/releases) and run it on the host machine:
+To run `shellvar` on the host machine, you need PHP 8.2 or later. Download `shellvar` from the [releases page](https://github.com/drevops/shellvar/releases), make it executable and run it:
 
 ```bash
+chmod +x shellvar
 ./shellvar [command] [options] path/to/script.sh
 ```
 
@@ -54,8 +55,8 @@ docker run -v $(pwd):/app drevops/shellvar [command] [options] path/to/script.sh
 
 ## Usage - Lint
 
-- Report shell variables that are not in `${VAR}` format.
-- Fix shell variables that are not in `${VAR}` format.
+- Report shell variables that aren't in `${VAR}` format.
+- Fix shell variables that aren't in `${VAR}` format.
 
 The command exits with a non-zero code when it reports at least 1 variable, so it can gate a CI job.
 
@@ -414,7 +415,7 @@ This first filters to only the specified columns, then reorders them.
 
 There are options for different phases: extraction, filtering and formatting.
 
-"Multiple values allowed" means that you can specify the option multiple times like so: `--exclude-prefix=VAR1 --exclude-prefix=VAR2` etc.
+"Multiple values allowed" means you can repeat the option, such as `--exclude-prefix=VAR1 --exclude-prefix=VAR2`.
 
 #### Extraction
 

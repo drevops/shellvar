@@ -60,7 +60,6 @@ trait MockTrait {
       if (empty($method_name)) {
         continue;
       }
-      // Handle callback value differently based on its type.
       if (is_object($value) && str_contains($value::class, 'Callback')) {
         $mock->expects($this->any())->method($method_name)->willReturnCallback($value);
       }

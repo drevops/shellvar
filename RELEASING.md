@@ -91,7 +91,7 @@ Then the job publishes the release.
 
 ### Docker image
 
-`Publish Docker release` copies the PHAR into the image and pushes the `drevops/shellvar` image to Docker Hub, tagged with the version. A tag without a suffix also moves `latest`.
+`Publish Docker release` copies the PHAR into the image and pushes the `drevops/shellvar` image for `linux/amd64` and `linux/arm64` to Docker Hub, tagged with the version. A tag without a suffix also moves `latest`.
 
 To add the Docker Hub secrets that `Publish Docker release` signs in with:
 

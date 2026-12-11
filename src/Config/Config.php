@@ -49,9 +49,6 @@ class Config implements ConfigInterface {
    *
    * @param array<string|array|mixed> $arguments
    *   Arguments to set.
-   *
-   * @return void
-   *   Returns nothing.
    */
   public function setAll(...$arguments): void {
     $this->values = array_merge(...$arguments);
