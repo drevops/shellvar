@@ -32,7 +32,7 @@ class FormatterUnitTest extends UnitTestBase {
   }
 
   /**
-   * Data provider for testExtractVariable().
+   * Data provider for testProcessDescription().
    */
   public static function dataProviderProcessDescription(): array {
     return [

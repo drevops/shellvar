@@ -27,6 +27,21 @@ class ExtractCommand extends Command {
   protected $config;
 
   /**
+   * The extractor manager.
+   */
+  protected ExtractorManager $extractorManager;
+
+  /**
+   * The filter manager.
+   */
+  protected FilterManager $filterManager;
+
+  /**
+   * The formatter manager.
+   */
+  protected FormatterManager $formatterManager;
+
+  /**
    * {@inheritdoc}
    */
   protected function configure(): void {
@@ -36,21 +51,18 @@ class ExtractCommand extends Command {
 
     $this->config = new Config();
 
-    /** @var array<class-string<\DrevOps\Shellvar\AbstractManager>> $classes */
-    $classes = [
-      ExtractorManager::class,
-      FilterManager::class,
-      FormatterManager::class,
-    ];
+    // Managers are created per command, so they read this command's config.
+    $this->extractorManager = new ExtractorManager($this->config);
+    $this->filterManager = new FilterManager($this->config);
+    $this->formatterManager = new FormatterManager($this->config);
 
-    foreach ($classes as $class) {
-      $instance = $class::getInstance($this->config);
-      foreach ($instance->getAllConsoleArguments() as $argument) {
+    foreach ([$this->extractorManager, $this->filterManager, $this->formatterManager] as $manager) {
+      foreach ($manager->getAllConsoleArguments() as $argument) {
         if (!$this->getDefinition()->hasArgument($argument->getName())) {
           $this->getDefinition()->addArgument($argument);
         }
       }
-      foreach ($instance->getAllConsoleOptions() as $option) {
+      foreach ($manager->getAllConsoleOptions() as $option) {
         if (!$this->getDefinition()->hasOption($option->getName())) {
           $this->getDefinition()->addOption($option);
         }
@@ -72,14 +84,11 @@ class ExtractCommand extends Command {
   protected function execute(InputInterface $input, OutputInterface $output): int {
     $this->config->setAll($input->getArguments(), $input->getOptions());
 
-    $variables = ExtractorManager::getInstance()->extract();
+    $variables = $this->extractorManager->extract();
 
-    // Special case - reset instance to update config for filters.
-    // @todo Fix this.
-    FilterManager::resetInstance();
-    $variables = FilterManager::getInstance($this->config)->filter($variables);
+    $variables = $this->filterManager->filter($variables);
 
-    $formatted_output = FormatterManager::getInstance()->format($variables);
+    $formatted_output = $this->formatterManager->format($variables);
 
     $output->write($formatted_output);
 

@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use DrevOps\Shellvar\Command\ExtractCommand;
 
 /**
- * Class RealFunctionalTest.
+ * Class MarkdownRealFunctionalTest.
  *
  * Functional tests for real file.
  */

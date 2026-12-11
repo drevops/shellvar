@@ -17,7 +17,7 @@ interface ConfigInterface {
    * @param string $name
    *   Config name.
    * @param mixed $default
-   *   Config value.
+   *   Value to return when the config name has no value.
    *
    * @return mixed
    *   Config value.

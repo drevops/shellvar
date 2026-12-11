@@ -11,9 +11,9 @@ use PHPUnit\Framework\Attributes\Group;
 use DrevOps\Shellvar\Extractor\VariableParser;
 
 /**
- * Class ExtractorUnitTest.
+ * Class VariableParserUnitTest.
  *
- * Unit tests for the Extractor class.
+ * Unit tests for the VariableParser class.
  */
 #[CoversClass(VariableParser::class)]
 #[AllowMockObjectsWithoutExpectations]
@@ -76,7 +76,7 @@ class VariableParserUnitTest extends UnitTestBase {
   }
 
   /**
-   * Data provider for testExtractVariable().
+   * Data provider for testParseVariableValue().
    *
    * Only assignment expressions are asserted, since non-assignment expressions
    * never reach this method.
@@ -177,7 +177,7 @@ class VariableParserUnitTest extends UnitTestBase {
   }
 
   /**
-   * Tests the parseValue() method.
+   * Tests the parseNotation() method.
    */
   #[DataProvider('dataProviderParseValueNotation')]
   public function testParseValueNotation(string $line, string $name, ?string $operator, ?string $default): void {
@@ -255,7 +255,7 @@ class VariableParserUnitTest extends UnitTestBase {
    * @param string $expected_message
    *   The expected exception message.
    */
-  #[DataProvider('dataProvidervValidateValue')]
+  #[DataProvider('dataProviderValidateValue')]
   public function testValidateValue(string $value, ?string $expected_exception, string $expected_message): void {
     if ($expected_exception) {
       $this->expectException($expected_exception);
@@ -272,7 +272,7 @@ class VariableParserUnitTest extends UnitTestBase {
   /**
    * Data provider for testValidateValue().
    */
-  public static function dataProvidervValidateValue(): array {
+  public static function dataProviderValidateValue(): array {
     return [
       // Valid values.
       ['Hello "World"', NULL, ''],

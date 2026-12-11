@@ -90,7 +90,7 @@ class CsvFormatter extends AbstractFormatter {
   protected function processDescription(string $description): string {
     $description = parent::processDescription($description);
 
-    // Remove a single new line.
+    // Replace each lone new line with a space, keeping consecutive new lines.
     $replaced_description = preg_replace('/(?<!\n)\n(?!\n)/', ' ', $description);
 
     return $replaced_description ?: $description;
