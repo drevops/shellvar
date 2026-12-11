@@ -1,4 +1,4 @@
-name: Test PHP
+name: Test
 
 on:
   schedule:
@@ -11,6 +11,7 @@ on:
       - main
       - 'feature/**'
   workflow_dispatch:
+  workflow_call:
 
 permissions: {}
 
@@ -43,7 +44,7 @@ jobs:
           path: /tmp/composer-cache
           key: ${{ runner.os }}-${{ matrix.deps }}-${{ hashFiles('**/composer.lock') }}
 
-      - name: Setup PHP
+      - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php-versions }}
@@ -131,6 +132,7 @@ jobs:
 
   build-php:
     name: Build PHAR
+    needs: test-php
     runs-on: ubuntu-latest
 
     permissions:
@@ -148,7 +150,7 @@ jobs:
           path: /tmp/composer-cache
           key: ${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
 
-      - name: Setup PHP
+      - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: 8.4
@@ -163,3 +165,117 @@ jobs:
         run: |
           ./.build/shellvar --version
           ./.build/shellvar list || exit 1
+
+      - name: Upload PHAR as an artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: shellvar-phar
+          path: .build/shellvar
+          if-no-files-found: error
+
+  test-docker:
+    name: Docker ${{ matrix.docker-name }}, ${{ matrix.os }}
+    needs: build-php
+    runs-on: ${{ matrix.os }}
+
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - docker-name: '25'
+            docker-version: 'v25.0.5'
+            os: ubuntu-latest
+          - docker-name: '26'
+            docker-version: 'v26.1.4'
+            os: ubuntu-latest
+          - docker-name: '27'
+            docker-version: 'v27.4.1'
+            os: ubuntu-latest
+          - docker-name: '27'
+            docker-version: 'v27.4.1'
+            os: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Download PHAR
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: shellvar-phar
+          path: .build
+
+      - name: Set up Docker
+        uses: docker/setup-docker-action@3f1ab1ab0e29231562e4db4ca600c1a49653bac6 # v5
+        with:
+          version: ${{ matrix.docker-version }}
+
+      - name: Lint Dockerfile
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+        continue-on-error: ${{ vars.CI_LINT_IGNORE_FAILURE == '1' }}
+
+      - name: Build Docker image
+        run: docker build -t "drevops/shellvar:test" .
+
+      - name: Test Docker image
+        run: docker run --rm -v "$(pwd)":/app drevops/shellvar:test lint tests/phpunit/Fixtures/unwrapped.sh | grep -q "Found 3 variables"
+
+  publish-canary:
+    name: Publish Docker canary
+    needs: test-docker
+    # A release tag that calls this workflow publishes its own image.
+    if: github.event_name == 'push' && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    concurrency:
+      group: ${{ github.workflow }}-canary
+      cancel-in-progress: true
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Download PHAR
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: shellvar-phar
+          path: .build
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          username: ${{ secrets.DOCKER_USER }}
+          password: ${{ secrets.DOCKER_PASS }}
+
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: ${{ vars.DOCKER_IMAGE || 'drevops/shellvar' }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          push: true
+          tags: ${{ vars.DOCKER_IMAGE || 'drevops/shellvar' }}:canary
+          labels: ${{ steps.meta.outputs.labels }}
+          platforms: linux/amd64,linux/arm64
