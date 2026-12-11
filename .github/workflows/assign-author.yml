@@ -2,9 +2,11 @@ name: Assign author
 
 on:
   pull_request:
+    # 'synchronize' reports the check on every push, so it can be required.
     types:
       - opened
       - reopened
+      - synchronize
 
 permissions: {}
 
