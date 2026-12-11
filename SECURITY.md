@@ -30,7 +30,7 @@ We disclose the issue in a GitHub security advisory, published with the release 
 
 ## How releases are signed
 
-Each release asset comes with a `.sha256` file that holds its SHA-256 checksum, and a `.sha256.asc` file that holds a GPG signature of that checksum file. The release workflow signs with the maintainers' key. The public half of that key is on [keys.openpgp.org](https://keys.openpgp.org), under the project's signing address SIGNING_ADDRESS:
+Each release asset comes with a `.sha256` file that holds its SHA-256 checksum, and a `.sha256.asc` file that holds a GPG signature of that checksum file. The release workflow signs with the maintainers' key. The public half of that key is on [keys.openpgp.org](https://keys.openpgp.org), under the project's signing address `alex+shellvar@drevops.com`:
 
 ```mermaid
 sequenceDiagram
@@ -38,15 +38,15 @@ sequenceDiagram
     participant K as keys.openpgp.org
     participant W as Release workflow
     participant V as You
-    M->>K: Upload the public key and confirm SIGNING_ADDRESS
-    W->>K: Fetch the key confirmed for SIGNING_ADDRESS
+    M->>K: Upload the public key and confirm alex+shellvar@drevops.com
+    W->>K: Fetch the key confirmed for alex+shellvar@drevops.com
     W->>W: Stop unless it is the signing key
     W->>V: Publish the asset, .sha256 and .sha256.asc
-    V->>K: Fetch the key confirmed for SIGNING_ADDRESS
+    V->>K: Fetch the key confirmed for alex+shellvar@drevops.com
     V->>V: Check the signature, then the checksum
 ```
 
-keys.openpgp.org publishes an address on a key only after the address owner confirms it from that mailbox. When you fetch the key by the address, you get the key the maintainers confirmed. A signature that checks against that key shows that the maintainers' release workflow signed the checksums, and a matching checksum shows that the asset is the one it signed.
+keys.openpgp.org publishes an address on a key only after the address owner confirms it from that mailbox. When you fetch the key by the address, you get the key the maintainers confirmed. A signature that checks against that key shows that the maintainers' release workflow signed the checksums, and a matching checksum shows that the asset is the one it signed. The key's fingerprint is `4291 FBE7 CE48 1304 302D F894 78EB CE13 F0D7 F5D4`.
 
 ## Verify a PHP release asset
 
@@ -61,10 +61,10 @@ Each release carries a SHA-256 checksum file, its signature and a build provenan
 
    On macOS, run `shasum -a 256 --check --ignore-missing shellvar-php-TAG.sha256` instead.
 
-3. Download `shellvar-php-TAG.sha256.asc`. Check the signature against the key that keys.openpgp.org has confirmed for SIGNING_ADDRESS:
+3. Download `shellvar-php-TAG.sha256.asc`. Check the signature against the key that keys.openpgp.org has confirmed for `alex+shellvar@drevops.com`:
 
    ```bash
-   curl -fsSL https://keys.openpgp.org/vks/v1/by-email/SIGNING_ADDRESS | gpg --dearmor > release-key.gpg
+   curl -fsSL https://keys.openpgp.org/vks/v1/by-email/alex%2Bshellvar%40drevops.com | gpg --dearmor > release-key.gpg
    gpgv --keyring ./release-key.gpg shellvar-php-TAG.sha256.asc shellvar-php-TAG.sha256
    ```
 

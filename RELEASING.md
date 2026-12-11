@@ -69,7 +69,7 @@ To set up signing:
    gh secret set GPG_PASSPHRASE --env release --repo drevops/shellvar
    ```
 
-6. In [`SECURITY.md`](SECURITY.md), replace `SIGNING_ADDRESS` with the signing address, so verifiers fetch the key by an address that the secrets can't change. Merge the change into `main` before you tag a release.
+6. In [`SECURITY.md`](SECURITY.md), replace `SIGNING_ADDRESS` with the signing address, so verifiers fetch the key by an address that the secrets can't change. In the `curl` URL, encode `+` as `%2B` and `@` as `%40`. Add the key's fingerprint, so verifiers can compare it with the key they fetch. Merge the change into `main` before you tag a release.
 
 Replace `SIGNING_ADDRESS` with the project's signing address and `KEY_FINGERPRINT` with the fingerprint from step 1. Export only that key into `GPG_PRIVATE_KEY`, because the workflows stop on a secret that holds more than 1 key.
 
