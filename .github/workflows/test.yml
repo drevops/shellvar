@@ -68,11 +68,11 @@ jobs:
       - name: Check coding standards
         if: matrix.php-versions == '8.4' && matrix.deps == 'normal' && matrix.os == 'ubuntu-latest'
         run: composer lint
-        continue-on-error: ${{ vars.CI_LINT_IGNORE_FAILURE == '1' }}
+        continue-on-error: ${{ vars.CI_LINT_IGNORE_FAILURE == '1' && github.ref_type != 'tag' }}
 
       - name: Run tests
         run: composer test-coverage
-        continue-on-error: ${{ vars.CI_TEST_IGNORE_FAILURE == '1' }}
+        continue-on-error: ${{ vars.CI_TEST_IGNORE_FAILURE == '1' && github.ref_type != 'tag' }}
 
       - name: Check code coverage threshold
         if: matrix.php-versions == '8.4' && matrix.deps == 'normal' && matrix.os == 'ubuntu-latest'
@@ -219,7 +219,7 @@ jobs:
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: Dockerfile
-        continue-on-error: ${{ vars.CI_LINT_IGNORE_FAILURE == '1' }}
+        continue-on-error: ${{ vars.CI_LINT_IGNORE_FAILURE == '1' && github.ref_type != 'tag' }}
 
       - name: Build Docker image
         run: docker build -t "drevops/shellvar:test" .
