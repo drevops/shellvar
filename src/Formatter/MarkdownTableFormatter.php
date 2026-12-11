@@ -117,11 +117,9 @@ class MarkdownTableFormatter extends AbstractMarkdownFormatter {
    * {@inheritdoc}
    */
   protected function doFormat(): string {
-    // Use the CsvFormatter to format the variables data as CSV to then render
-    // it as a CsvTable with Markdown renderer.
-    // The intermediate CSV always uses ';' so that '--csv-separator' does not
-    // affect the Markdown table.
-    // Note: Column transformations are already applied by CsvFormatter.
+    // The intermediate CSV always uses ';', so '--csv-separator' does not
+    // affect the Markdown table. CsvFormatter already applies the column
+    // transformations.
     $config = clone $this->config;
     $config->set('csv-separator', ';');
     $csv = (new CsvFormatter($config))->format($this->variables);

@@ -42,7 +42,6 @@ class VariableParserUnitTest extends UnitTestBase {
       [['# zero', ' ', '# first second', 'VAR1'], 3, [], 'first second'],
       [['# zero', ' ', '# first second', '#', '# third', 'VAR1'], 5, [], "first second\n\nthird"],
       [['# zero', ' ', '# first second', '#', '# third', '# forth', 'VAR1'], 6, [], "first second\n\nthird\nforth"],
-      //
       // Description prefixes.
       [['# zero', ' ', '#;< first second', '# third', '# forth', 'VAR1'], 5, ['#;<'], "third\nforth"],
       [['# zero', ' ', '#;< first second', '#;> third', '# forth', 'VAR1'], 5, ['#;<', '#;>'], 'forth'],
@@ -79,8 +78,8 @@ class VariableParserUnitTest extends UnitTestBase {
   /**
    * Data provider for testExtractVariable().
    *
-   * Note that we only assert for assignment expressions. Non-assignment
-   * expressions would not reach this method.
+   * Only assignment expressions are asserted, since non-assignment expressions
+   * never reach this method.
    */
   public static function dataProviderParseVariableValue(): array {
     return [
