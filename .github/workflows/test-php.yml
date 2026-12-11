@@ -11,6 +11,7 @@ on:
       - main
       - 'feature/**'
   workflow_dispatch:
+  workflow_call:
 
 permissions: {}
 

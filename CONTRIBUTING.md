@@ -71,7 +71,7 @@ To release a version, follow [`RELEASING.md`](RELEASING.md).
 
 The [Docker image](https://hub.docker.com/r/drevops/shellvar) is built for `linux/amd64` and `linux/arm64` and pushed to Docker Hub with the following tags:
 
-- `XX.YY.ZZ` and `latest` - when a release tag is pushed, from the `Release Docker` workflow after the `Test Docker` checks pass and `Release PHP` publishes the release.
+- `XX.YY.ZZ` and `latest` - when a release tag is pushed, from the `Release Docker` workflow after the `Test PHP` and `Test Docker` checks pass on the tag.
 - `canary` - on every push to the `main` branch, from the `Test Docker` workflow after its tests pass on both architectures.
 
 Both workflows log in to Docker Hub with the `DOCKER_USER` and `DOCKER_PASS` repository secrets. To push to a different image, set the `DOCKER_IMAGE` repository variable.

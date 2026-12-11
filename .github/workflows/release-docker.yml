@@ -9,8 +9,16 @@ on:
 permissions: {}
 
 jobs:
-  test:
-    name: Test Docker release
+  test-php:
+    name: Test PHP
+    uses: ./.github/workflows/test-php.yml
+
+    permissions:
+      contents: read
+      pull-requests: write # Required by the called workflow; unused on a tag.
+
+  test-docker:
+    name: Test Docker
     uses: ./.github/workflows/test-docker.yml
 
     permissions:
@@ -18,11 +26,12 @@ jobs:
 
   publish:
     name: Publish Docker release
-    needs: test
+    needs:
+      - test-php
+      - test-docker
     runs-on: ubuntu-latest
 
     permissions:
-      actions: read # Wait for the 'Release PHP' run of the tag.
       contents: read
       id-token: write # Sign the image attestation.
       attestations: write # Record the image attestation.
@@ -41,27 +50,6 @@ jobs:
         run: |
           [[ "${GITHUB_REF_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::Tag '${GITHUB_REF_NAME}' is not a version."; exit 1; }
           git merge-base --is-ancestor "${GITHUB_SHA}" "origin/${DEFAULT_BRANCH}" || { echo "::error::Tag '${GITHUB_REF_NAME}' is not on '${DEFAULT_BRANCH}'."; exit 1; }
-
-      # The image ships only with a published GitHub release, so a failed
-      # signing or publishing step stops it too.
-      - name: Wait for the PHP release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          run_id=''
-          for attempt in $(seq 1 10); do
-            run_id="$(gh run list --workflow release-php.yml --branch "${TAG}" --event push --json databaseId,headSha --jq "map(select(.headSha == \"${GITHUB_SHA}\")) | first | .databaseId // empty")"
-            [ -n "${run_id}" ] && break
-            echo "Waiting for the 'Release PHP' run of tag '${TAG}' (attempt ${attempt})."
-            sleep 30
-          done
-          [ -n "${run_id}" ] || { echo "::error::No 'Release PHP' run found for tag '${TAG}'."; exit 1; }
-
-          gh run watch "${run_id}" --exit-status --interval 30 > /dev/null || { echo "::error::'Release PHP' run ${run_id} did not succeed."; exit 1; }
-
-          [ "$(gh release view "${TAG}" --json isDraft --jq .isDraft)" = 'false' ] || { echo "::error::Release '${TAG}' is not published."; exit 1; }
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
