@@ -23,6 +23,7 @@
     },
     "require-dev": {
         "bamarni/composer-bin-plugin": "^1.9.1",
+        "composer": ">=2.11.0",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.2.1",
         "drevops/phpcs-standard": "^1.1.1",
         "drupal/coder": "^9.0.1",
@@ -34,6 +35,8 @@
     "replace": {
         "alexskrypnyk/shell-variables-extractor": "self.version"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "DrevOps\\Shellvar\\": "src/"
@@ -53,9 +56,23 @@
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "ergebnis/composer-normalize": true
         },
+        "discard-changes": true,
         "platform": {
             "php": "8.3"
-        }
+        },
+        "policy": {
+            "advisories": {
+                "block": false,
+                "audit": "fail"
+            },
+            "abandoned": {
+                "audit": "report"
+            },
+            "cooldown": {
+                "period": "7 days"
+            }
+        },
+        "sort-packages": true
     },
     "scripts": {
         "build": [

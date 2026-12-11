@@ -1,6 +1,8 @@
 name: Test Docker
 
 on:
+  schedule:
+    - cron: '23 4 * * *'
   push:
     branches:
       - main
@@ -8,13 +10,17 @@ on:
     branches:
       - main
       - 'feature/**'
+  workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   test-docker:
+    name: Docker ${{ matrix.docker-name }}
     runs-on: ${{ matrix.os }}
+
+    permissions:
+      contents: read
 
     strategy:
       fail-fast: false
@@ -33,32 +39,37 @@ jobs:
             docker-version: 'v27.4.1'
             os: ubuntu-24.04-arm
 
-    name: test-docker (${{ matrix.docker-name }})
-
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Docker
         uses: docker/setup-docker-action@3f1ab1ab0e29231562e4db4ca600c1a49653bac6 # v5
         with:
           version: ${{ matrix.docker-version }}
 
-      - name: Check coding standards
+      - name: Lint Dockerfile
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+        continue-on-error: ${{ vars.CI_LINT_IGNORE_FAILURE == '1' }}
 
       - name: Build Docker image
         run: docker build -t "drevops/shellvar:test" .
 
-      - name: Run tests
-        run: docker run -v "$(pwd)":/app drevops/shellvar:test lint tests/phpunit/Fixtures/unwrapped.sh | grep -q "Found 3 variables"
+      - name: Test Docker image
+        run: docker run --rm -v "$(pwd)":/app drevops/shellvar:test lint tests/phpunit/Fixtures/unwrapped.sh | grep -q "Found 3 variables"
 
   push-canary-to-registry:
+    name: Docker canary
+    needs: test-docker
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
 
-    needs:
-      - test-docker
+    permissions:
+      contents: read
 
     concurrency:
       group: ${{ github.workflow }}-canary
