@@ -38,7 +38,7 @@ sequenceDiagram
 
 keys.openpgp.org publishes an address on a key only after the address owner confirms it from that mailbox. A verifier who fetches the key by the address gets the key the maintainers confirmed. Someone who changes the repository's secrets can't replace that key without access to the mailbox.
 
-The release workflows stop until signing is set up. keys.openpgp.org links each address to 1 key, so give each project its own signing address. Create a dedicated mailbox, or use plus addressing where your mail provider supports it, such as `you+shellvar@example.com`.
+`Release PHP` stops until signing is set up. `Release Docker` doesn't sign, so it still pushes the image. keys.openpgp.org links each address to 1 key, so give each project its own signing address. Create a dedicated mailbox, or use plus addressing where your mail provider supports it, such as `you+shellvar@example.com`.
 
 To set up signing:
 
@@ -69,7 +69,7 @@ To set up signing:
    gh secret set GPG_PASSPHRASE --env release --repo drevops/shellvar
    ```
 
-6. In [`SECURITY.md`](SECURITY.md), replace `SIGNING_ADDRESS` with the signing address, so verifiers fetch the key by an address that the secrets can't change.
+6. In [`SECURITY.md`](SECURITY.md), replace `SIGNING_ADDRESS` with the signing address, so verifiers fetch the key by an address that the secrets can't change. Merge the change into `main` before you tag a release.
 
 Replace `SIGNING_ADDRESS` with the project's signing address and `KEY_FINGERPRINT` with the fingerprint from step 1. Export only that key into `GPG_PRIVATE_KEY`, because the workflows stop on a secret that holds more than 1 key.
 
@@ -85,7 +85,7 @@ Then the workflow publishes the release.
 
 ### Docker image
 
-`Release Docker` pushes the `drevops/shellvar` image to Docker Hub, tagged with the version and `latest`.
+`Release Docker` pushes the `drevops/shellvar` image to Docker Hub, tagged with the version. A tag without a suffix also moves `latest`.
 
 To add the Docker Hub secrets that `Release Docker` signs in with:
 
