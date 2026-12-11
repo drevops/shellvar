@@ -74,10 +74,7 @@ class ExtractCommand extends Command {
 
     $variables = ExtractorManager::getInstance()->extract();
 
-    // Special case - reset instance to update config for filters.
-    // @todo Fix this.
-    FilterManager::resetInstance();
-    $variables = FilterManager::getInstance($this->config)->filter($variables);
+    $variables = FilterManager::getInstance()->filter($variables);
 
     $formatted_output = FormatterManager::getInstance()->format($variables);
 
