@@ -231,7 +231,7 @@ class Variable {
    * Convert internal variables to array representation.
    *
    * @param array<string> $fields
-   *   Array of field names to sort by.
+   *   Field names to include, in the order they appear in the result.
    *
    * @return array<int|string, bool|float|int|string|null>
    *   Array of values, keyed by the order and name of the fields.

@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
- * Class FormatterFunctionalTestBase.
+ * Class FormatterFunctionalTestCase.
  *
  * Functional tests for formatters.
  */

@@ -23,7 +23,7 @@ use DrevOps\Shellvar\Variable\Variable;
 class FilterUnitTest extends UnitTestBase {
 
   /**
-   * Tests the filterExcludedPrefixedVars() method.
+   * Tests the ExcludePrefixFilter::filter() method.
    */
   #[DataProvider('dataProviderFilterExcludedPrefixedVars')]
   public function testFilterExcludedPrefixedVars(array $var_names, array $prefixes, array $expected): void {
@@ -63,7 +63,7 @@ class FilterUnitTest extends UnitTestBase {
   }
 
   /**
-   * Tests the filterExcludedPrefixedVars() method.
+   * Tests the ExcludePrefixFilter::filter() method.
    */
   public function testFilterExcludedPrefixedVarsInvalid(): void {
     $vars = ['invalid1', new Variable('VAR1'), 'invalid2'];

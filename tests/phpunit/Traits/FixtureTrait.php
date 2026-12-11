@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace DrevOps\Shellvar\Tests\Traits;
 
 /**
- * Trait AssertTrait.
+ * Trait FixtureTrait.
  *
- * Provides custom assertions.
+ * Provides helpers to locate, copy and update fixture files.
  */
 trait FixtureTrait {
 
