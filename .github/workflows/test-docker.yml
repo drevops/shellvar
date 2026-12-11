@@ -11,12 +11,13 @@ on:
       - main
       - 'feature/**'
   workflow_dispatch:
+  workflow_call:
 
 permissions: {}
 
 jobs:
   test-docker:
-    name: Docker ${{ matrix.docker-name }}
+    name: Docker ${{ matrix.docker-name }}, ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
 
     permissions:
@@ -35,7 +36,7 @@ jobs:
           - docker-name: '27'
             docker-version: 'v27.4.1'
             os: ubuntu-latest
-          - docker-name: '27, arm64'
+          - docker-name: '27'
             docker-version: 'v27.4.1'
             os: ubuntu-24.04-arm
 
@@ -45,7 +46,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Docker
+      - name: Set up Docker
         uses: docker/setup-docker-action@3f1ab1ab0e29231562e4db4ca600c1a49653bac6 # v5
         with:
           version: ${{ matrix.docker-version }}
@@ -62,10 +63,10 @@ jobs:
       - name: Test Docker image
         run: docker run --rm -v "$(pwd)":/app drevops/shellvar:test lint tests/phpunit/Fixtures/unwrapped.sh | grep -q "Found 3 variables"
 
-  push-canary-to-registry:
-    name: Docker canary
+  publish-canary:
+    name: Publish Docker canary
     needs: test-docker
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref_type == 'branch'
     runs-on: ubuntu-latest
 
     permissions:

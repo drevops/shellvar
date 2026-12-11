@@ -38,7 +38,7 @@ sequenceDiagram
 
 keys.openpgp.org publishes an address on a key only after the address owner confirms it from that mailbox. A verifier who fetches the key by the address gets the key the maintainers confirmed. Someone who changes the repository's secrets can't replace that key without access to the mailbox.
 
-`Release PHP` stops until signing is set up. `Release Docker` doesn't sign, so it still pushes the image. keys.openpgp.org links each address to 1 key, so give each project its own signing address. Create a dedicated mailbox, or use plus addressing where your mail provider supports it, such as `you+shellvar@example.com`.
+`Release PHP` stops until signing is set up, and `Release Docker` waits for it, so neither publishes. keys.openpgp.org links each address to 1 key, so give each project its own signing address. Create a dedicated mailbox, or use plus addressing where your mail provider supports it, such as `you+shellvar@example.com`.
 
 To set up signing:
 
@@ -85,7 +85,7 @@ Then the workflow publishes the release.
 
 ### Docker image
 
-`Release Docker` pushes the `drevops/shellvar` image to Docker Hub, tagged with the version. A tag without a suffix also moves `latest`.
+`Release Docker` runs the `Test Docker` checks on the tag, then waits for `Release PHP` to publish the release. Only then does it push the `drevops/shellvar` image to Docker Hub, tagged with the version. A tag without a suffix also moves `latest`. When a test or `Release PHP` fails, the image isn't pushed.
 
 To add the Docker Hub secrets that `Release Docker` signs in with:
 
