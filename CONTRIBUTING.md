@@ -74,14 +74,9 @@ To report a security issue, follow [`SECURITY.md`](SECURITY.md) instead of openi
 
 ## Releases
 
-To release a version, follow [`RELEASING.md`](RELEASING.md).
+To release a version, follow [`RELEASING.md`](RELEASING.md). It also lists the Docker image tags a release pushes and the Docker Hub secrets the push needs.
 
-The [Docker image](https://hub.docker.com/r/drevops/shellvar) is built for `linux/amd64` and `linux/arm64` and pushed to Docker Hub with the following tags:
-
-- `XX.YY.ZZ` and `latest` - when a release tag is pushed, from the `Release` workflow after its tests pass.
-- `canary` - on every push to the `main` branch, from the `Test` workflow after its Docker tests pass on both architectures.
-
-Both workflows log in to Docker Hub with the `DOCKER_USER` and `DOCKER_PASS` repository secrets. To push to a different image, set the `DOCKER_IMAGE` repository variable.
+Every push to the `main` branch pushes the `canary` tag of the [Docker image](https://hub.docker.com/r/drevops/shellvar), built for `linux/amd64` and `linux/arm64`. The `Test` workflow pushes it after its Docker tests pass on both architectures. It uses the same `DOCKER_USER` and `DOCKER_PASS` secrets and `DOCKER_IMAGE` variable as a release.
 
 ## Maintain the project
 
