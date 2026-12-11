@@ -9,7 +9,7 @@
 
 [![GitHub Issues](https://img.shields.io/github/issues/drevops/shellvar.svg)](https://github.com/drevops/shellvar/issues)
 [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/drevops/shellvar.svg)](https://github.com/drevops/shellvar/pulls)
-[![Test PHP](https://github.com/drevops/shellvar/actions/workflows/test-php.yml/badge.svg)](https://github.com/drevops/shellvar/actions/workflows/test-php.yml)
+[![Test](https://github.com/drevops/shellvar/actions/workflows/test.yml/badge.svg)](https://github.com/drevops/shellvar/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/drevops/shellvar/graph/badge.svg)](https://codecov.io/gh/drevops/shellvar)
 ![GitHub release (latest by date)](https://img.shields.io/github/v/release/drevops/shellvar)
 ![LICENSE](https://img.shields.io/github/license/drevops/shellvar)

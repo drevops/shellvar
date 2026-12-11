@@ -45,6 +45,13 @@ composer build
 
 The PHAR is written to `.build/shellvar`. The build patches Box for PHP 8.5 with `box-php85.patch`, so it needs the `patch` utility.
 
+The Docker image copies in that PHAR, so build the PHAR first, then the image:
+
+```bash
+composer build
+docker build -t drevops/shellvar .
+```
+
 ## Add a filter or formatter
 
 Extractors, filters and formatters are discovered automatically from their directories under `src/`. To add a filter or formatter:
@@ -61,7 +68,7 @@ Follow these rules for every pull request:
 - Add tests with every feature and every bug fix. A test for a bug fix fails without the fix.
 - Make every check on the pull request pass. The `main` branch ruleset blocks the merge until they do.
 
-The checks come from the `Test PHP`, `Test Docker` and `Audit` workflows.
+The checks come from the `Test` and `Audit` workflows. `Test` runs the PHP tests, builds the PHAR, then builds and tests the Docker image from that PHAR.
 
 To report a security issue, follow [`SECURITY.md`](SECURITY.md) instead of opening a pull request.
 
@@ -71,8 +78,8 @@ To release a version, follow [`RELEASING.md`](RELEASING.md).
 
 The [Docker image](https://hub.docker.com/r/drevops/shellvar) is built for `linux/amd64` and `linux/arm64` and pushed to Docker Hub with the following tags:
 
-- `XX.YY.ZZ` and `latest` - when a release tag is pushed, from the `Release Docker` workflow after the `Test PHP` and `Test Docker` checks pass on the tag.
-- `canary` - on every push to the `main` branch, from the `Test Docker` workflow after its tests pass on both architectures.
+- `XX.YY.ZZ` and `latest` - when a release tag is pushed, from the `Release` workflow after its tests pass.
+- `canary` - on every push to the `main` branch, from the `Test` workflow after its Docker tests pass on both architectures.
 
 Both workflows log in to Docker Hub with the `DOCKER_USER` and `DOCKER_PASS` repository secrets. To push to a different image, set the `DOCKER_IMAGE` repository variable.
 

@@ -6,7 +6,13 @@ To change how this project releases, follow [Change the release process](#change
 
 ## What a release publishes
 
-A version tag is 3 numbers with an optional suffix, such as `1.2.3` or `1.2.3-rc.1`, with no `v`. A version tag starts the release workflows. Each workflow that publishes to the release or to a registry checks the tag before it builds anything. It stops when the tag doesn't match the version format or the tagged commit isn't on `main`.
+A version tag is 3 numbers with an optional suffix, such as `1.2.3` or `1.2.3-rc.1`, with no `v`. A version tag starts the `Release` workflow, which runs its jobs in this order:
+
+1. `Test` runs the `Test` workflow on the tag: the PHP tests, the PHAR build and the Docker tests on an image built from that PHAR.
+2. `Package PHP release` checks the tag, then writes the checksum and the attestation for the PHAR from step 1. It stops when the tag doesn't match the version format or the tagged commit isn't on `main`.
+3. `Publish PHP release` and `Publish Docker release` run side by side. Each ships the PHAR from step 1, so the release asset and the image hold the same binary.
+
+A failure in step 1 or 2 stops both publish jobs, so a release never ships an untested PHAR.
 
 The `Draft release notes` workflow keeps a draft release, with notes for every pull request merged into `main`.
 
@@ -14,7 +20,7 @@ In asset names, `TAG` is the version tag. A `.sha256` file holds the checksum of
 
 ### Release signing
 
-The release workflows sign every release asset, so anyone can confirm that a download comes from this project's maintainers. Each workflow writes the asset's SHA-256 checksum to a `.sha256` file, then signs that file with the project's GPG key as a `.sha256.asc` file. The public half of the key lives on [keys.openpgp.org](https://keys.openpgp.org) under the project's signing address, and verifiers fetch it from there:
+`Publish PHP release` signs every release asset, so anyone can confirm that a download comes from this project's maintainers. `Package PHP release` writes the asset's SHA-256 checksum to a `.sha256` file, then `Publish PHP release` signs that file with the project's GPG key as a `.sha256.asc` file. The public half of the key lives on [keys.openpgp.org](https://keys.openpgp.org) under the project's signing address, and verifiers fetch it from there:
 
 ```mermaid
 sequenceDiagram
@@ -38,7 +44,7 @@ sequenceDiagram
 
 keys.openpgp.org publishes an address on a key only after the address owner confirms it from that mailbox. A verifier who fetches the key by the address gets the key the maintainers confirmed. Someone who changes the repository's secrets can't replace that key without access to the mailbox.
 
-`Release PHP` stops until signing is set up. `Release Docker` doesn't sign, so it still pushes the image. keys.openpgp.org links each address to 1 key, so give each project its own signing address. Create a dedicated mailbox, or use plus addressing where your mail provider supports it, such as `you+shellvar@example.com`.
+`Publish PHP release` stops until signing is set up. `Publish Docker release` doesn't sign, so it still pushes the image. keys.openpgp.org links each address to 1 key, so give each project its own signing address. Create a dedicated mailbox, or use plus addressing where your mail provider supports it, such as `you+shellvar@example.com`.
 
 To set up signing:
 
@@ -79,15 +85,15 @@ To have a reviewer approve each release before a workflow reads the key, add **R
 
 ### PHP release asset
 
-`Release PHP` builds the `shellvar` PHAR and attaches it to the release. Its checksum, signature and attestation go in `shellvar-php-TAG.sha256`, `shellvar-php-TAG.sha256.asc` and `shellvar-php-TAG.intoto.jsonl`.
+`Publish PHP release` attaches the `shellvar` PHAR to the release. Its checksum, signature and attestation go in `shellvar-php-TAG.sha256`, `shellvar-php-TAG.sha256.asc` and `shellvar-php-TAG.intoto.jsonl`.
 
-Then the workflow publishes the release.
+Then the job publishes the release.
 
 ### Docker image
 
-`Release Docker` runs the `Test PHP` and `Test Docker` checks on the tag. After both pass, it pushes the `drevops/shellvar` image to Docker Hub, tagged with the version. A tag without a suffix also moves `latest`. When a test fails, the image isn't pushed.
+`Publish Docker release` copies the PHAR into the image and pushes the `drevops/shellvar` image to Docker Hub, tagged with the version. A tag without a suffix also moves `latest`.
 
-To add the Docker Hub secrets that `Release Docker` signs in with:
+To add the Docker Hub secrets that `Publish Docker release` signs in with:
 
 1. In the repository, open **Settings > Secrets and variables > Actions**.
 2. On the **Secrets** tab, add a `DOCKER_USER` secret with your Docker Hub username.
@@ -99,8 +105,8 @@ To publish to another image name, set the `DOCKER_IMAGE` repository variable on 
 
 A release of this project starts on your machine, with a version tag. Follow 2 rules for every release:
 
-- Release only by pushing the tag. `Release PHP` stops on a published release, so clicking **Publish release** on the draft leaves the release without its assets.
-- Push 1 version tag at a time. `Release PHP` publishes 1 tag at a time, and each newly waiting run cancels the run that waited before it.
+- Release only by pushing the tag. `Publish PHP release` stops on a published release, so clicking **Publish release** on the draft leaves the release without its assets.
+- Push 1 version tag at a time. `Publish PHP release` publishes 1 tag at a time, and each newly waiting run cancels the run that waited before it.
 
 Before the first release, set up [release signing](#release-signing). To release a version:
 
@@ -112,13 +118,13 @@ Before the first release, set up [release signing](#release-signing). To release
    git push origin 1.2.3
    ```
 
-3. On the **Actions** tab, open each release workflow's run for the tag. Confirm that every run passes and that everything in [What a release publishes](#what-a-release-publishes) is published. Re-run a canceled or failed run from the same tab.
+3. On the **Actions** tab, open the `Release` run for the tag. Confirm that every job passes and that everything in [What a release publishes](#what-a-release-publishes) is published. Re-run a canceled or failed job from the same page.
 
-To release a pre-release, tag a version with a suffix, such as `1.2.3-rc.1`. `Release PHP` marks its GitHub release as a pre-release.
+To release a pre-release, tag a version with a suffix, such as `1.2.3-rc.1`. `Publish PHP release` marks its GitHub release as a pre-release.
 
 ## Change the release process
 
-The maintainers decide how this project releases. To change where a release starts or where its assets get built, change the release workflows in `.github/workflows`.
+The maintainers decide how this project releases. To change where a release starts or where its assets get built, change `.github/workflows/release.yml` and `.github/workflows/test.yml`.
 
 When the process changes, update this guide in the same pull request as the workflow change. Keep these parts of the guide current:
 

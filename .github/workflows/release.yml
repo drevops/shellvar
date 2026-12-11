@@ -1,4 +1,4 @@
-name: Release PHP
+name: Release
 
 on:
   push:
@@ -9,8 +9,19 @@ on:
 permissions: {}
 
 jobs:
-  build:
-    name: Build PHP release
+  # Runs the PHP tests, builds the PHAR and tests the Docker image built from
+  # it. The release jobs below ship that PHAR.
+  test:
+    name: Test
+    uses: ./.github/workflows/test.yml
+
+    permissions:
+      contents: read
+      pull-requests: write # Required by the called workflow; unused on a tag.
+
+  package:
+    name: Package PHP release
+    needs: test
     runs-on: ubuntu-latest
 
     permissions:
@@ -35,32 +46,15 @@ jobs:
           git merge-base --is-ancestor "${GITHUB_SHA}" "origin/${DEFAULT_BRANCH}" || { echo "::error::Tag '${GITHUB_REF_NAME}' is not on '${DEFAULT_BRANCH}'."; exit 1; }
           echo "RELEASE_NAME=${REPOSITORY_NAME}-php-${GITHUB_REF_NAME}" >> "${GITHUB_ENV}"
 
-      - name: Cache Composer dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - name: Download PHAR
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          path: /tmp/composer-cache
-          key: ${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          name: shellvar-phar
+          path: .release
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
-        with:
-          php-version: 8.4
-
-      - name: Install dependencies
-        run: composer install --no-scripts
-
-      - name: Build PHAR
-        run: composer build
-
-      - name: Test PHAR
-        run: |
-          ./.build/shellvar --version
-          ./.build/shellvar list || exit 1
-
-      - name: Collect release assets
-        run: |
-          mkdir -p .release
-          cp ./.build/shellvar .release/
+      # Artifacts drop the executable bit.
+      - name: Set PHAR permissions
+        run: chmod 755 .release/shellvar
 
       - name: Generate checksums
         working-directory: .release
@@ -104,9 +98,9 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
 
-  publish:
+  publish-php:
     name: Publish PHP release
-    needs: build
+    needs: package
     runs-on: ubuntu-latest
 
     # The signing key is a secret of this environment, so its protection rules
@@ -252,3 +246,80 @@ jobs:
           fi
 
           gh release edit "${TAG}" --draft=false --prerelease="${prerelease}" --latest="${latest}" --verify-tag
+
+  publish-docker:
+    name: Publish Docker release
+    needs: package
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write # Sign the image attestation.
+      attestations: write # Record the image attestation.
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Download PHAR
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: shellvar-phar
+          path: .build
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          username: ${{ secrets.DOCKER_USER }}
+          password: ${{ secrets.DOCKER_PASS }}
+
+      # The attestation adds the registry itself, so the name drops any
+      # Docker Hub prefix.
+      - name: Set image name
+        env:
+          DOCKER_IMAGE: ${{ vars.DOCKER_IMAGE || 'drevops/shellvar' }}
+        run: |
+          image="${DOCKER_IMAGE#index.docker.io/}"
+          image="${image#docker.io/}"
+          echo "IMAGE_NAME=${image}" >> "${GITHUB_ENV}"
+
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          # 'latest' moves only on a stable version tag, never on a pre-release.
+          flavor: |
+            latest=false
+          tags: |
+            type=ref,event=tag
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          platforms: linux/amd64,linux/arm64
+          provenance: mode=max
+          sbom: true
+
+      # Private repositories get attestations only on GitHub Enterprise Cloud.
+      - name: Attest Docker image
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: index.docker.io/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
