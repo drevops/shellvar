@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1e3deffbdbca4c6202797cc143640e90",
+    "content-hash": "02d9d21c0533e199c2683597e801698e",
     "packages": [
         {
             "name": "alexskrypnyk/csvtable",
