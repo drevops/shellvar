@@ -255,7 +255,7 @@ class VariableParserUnitTest extends UnitTestBase {
    * @param string $expected_message
    *   The expected exception message.
    */
-  #[DataProvider('dataProvidervValidateValue')]
+  #[DataProvider('dataProviderValidateValue')]
   public function testValidateValue(string $value, ?string $expected_exception, string $expected_message): void {
     if ($expected_exception) {
       $this->expectException($expected_exception);
@@ -272,7 +272,7 @@ class VariableParserUnitTest extends UnitTestBase {
   /**
    * Data provider for testValidateValue().
    */
-  public static function dataProvidervValidateValue(): array {
+  public static function dataProviderValidateValue(): array {
     return [
       // Valid values.
       ['Hello "World"', NULL, ''],
