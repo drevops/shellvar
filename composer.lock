@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e6a17582ab9e0841c8c115210e1677d0",
+    "content-hash": "9ef13b667e6d9247e92c04221cdf91c7",
     "packages": [
         {
             "name": "alexskrypnyk/csvtable",
@@ -967,16 +967,16 @@
         },
         {
             "name": "drevops/phpcs-standard",
-            "version": "1.1.0",
+            "version": "1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/drevops/phpcs-standard.git",
-                "reference": "bac6e849c906925b9d4fed6fa7468da59c23b497"
+                "reference": "3cb31477a7f05b2b4b1019ef3c8b98dda7dda42a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/drevops/phpcs-standard/zipball/bac6e849c906925b9d4fed6fa7468da59c23b497",
-                "reference": "bac6e849c906925b9d4fed6fa7468da59c23b497",
+                "url": "https://api.github.com/repos/drevops/phpcs-standard/zipball/3cb31477a7f05b2b4b1019ef3c8b98dda7dda42a",
+                "reference": "3cb31477a7f05b2b4b1019ef3c8b98dda7dda42a",
                 "shasum": ""
             },
             "require": {
@@ -1005,7 +1005,7 @@
             },
             "notification-url": "https://packagist.org/downloads/",
             "license": [
-                "GPL-2.0-or-later"
+                "GPL-3.0-or-later"
             ],
             "authors": [
                 {
@@ -1029,6 +1029,7 @@
                 "standards"
             ],
             "support": {
+                "email": "support@drevops.com",
                 "issues": "https://github.com/drevops/phpcs-standard/issues",
                 "source": "https://github.com/drevops/phpcs-standard"
             },
@@ -1036,14 +1037,10 @@
                 {
                     "url": "https://github.com/drevops",
                     "type": "github"
-                },
-                {
-                    "url": "https://www.patreon.com/drevops",
-                    "type": "patreon"
                 }
             ],
-            "time": "2026-10-03T02:26:44+00:00",
-            "published-time": "2026-10-03T02:54:06+00:00"
+            "time": "2026-12-10T06:48:43+00:00",
+            "published-time": "2026-12-10T06:49:30+00:00"
         },
         {
             "name": "drupal/coder",
@@ -2511,16 +2508,16 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "12.5.47",
+            "version": "12.5.48",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "d3418c200210c3c9a5e8a5b68b7e6e601d1f21d3"
+                "reference": "6f479ab46541b693771345c3ffeebf9292dae37a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/d3418c200210c3c9a5e8a5b68b7e6e601d1f21d3",
-                "reference": "d3418c200210c3c9a5e8a5b68b7e6e601d1f21d3",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/6f479ab46541b693771345c3ffeebf9292dae37a",
+                "reference": "6f479ab46541b693771345c3ffeebf9292dae37a",
                 "shasum": ""
             },
             "require": {
@@ -2589,7 +2586,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
                 "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/12.5.47"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/12.5.48"
             },
             "funding": [
                 {
@@ -2597,21 +2594,21 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-04T09:21:11+00:00",
-            "published-time": "2026-12-04T09:24:02+00:00"
+            "time": "2026-12-08T13:04:50+00:00",
+            "published-time": "2026-12-08T13:06:53+00:00"
         },
         {
             "name": "rector/rector",
-            "version": "2.9.3",
+            "version": "2.9.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/rectorphp/rector.git",
-                "reference": "46b7a6fc58f6ee2a297fd30ef539f8c0c45aaa22"
+                "reference": "7c28bf98472657d5ab645fcaeea680917727fd28"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/rectorphp/rector/zipball/46b7a6fc58f6ee2a297fd30ef539f8c0c45aaa22",
-                "reference": "46b7a6fc58f6ee2a297fd30ef539f8c0c45aaa22",
+                "url": "https://api.github.com/repos/rectorphp/rector/zipball/7c28bf98472657d5ab645fcaeea680917727fd28",
+                "reference": "7c28bf98472657d5ab645fcaeea680917727fd28",
                 "shasum": ""
             },
             "require": {
@@ -2648,7 +2645,7 @@
             ],
             "support": {
                 "issues": "https://github.com/rectorphp/rector/issues",
-                "source": "https://github.com/rectorphp/rector/tree/2.9.3"
+                "source": "https://github.com/rectorphp/rector/tree/2.9.4"
             },
             "funding": [
                 {
@@ -2656,8 +2653,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T16:49:31+00:00",
-            "published-time": "2026-12-04T16:49:39+00:00"
+            "time": "2026-12-07T22:25:11+00:00",
+            "published-time": "2026-12-07T22:25:17+00:00"
         },
         {
             "name": "sebastian/cli-parser",
