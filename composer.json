@@ -30,7 +30,7 @@
         "ergebnis/composer-normalize": "^2.59.0",
         "phpstan/phpstan": "^2.4.0",
         "phpunit/phpunit": "^12.5.50",
-        "rector/rector": "^2.9.6"
+        "rector/rector": "^2.9.7"
     },
     "replace": {
         "alexskrypnyk/shell-variables-extractor": "self.version"
